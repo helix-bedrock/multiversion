@@ -250863,11 +250863,6 @@
       "resolved_name": "minecraft:mysterious_frame"
     },
     {
-      "target_runtime_id": -286,
-      "wire_name": "minecraft:item.chain",
-      "resolved_name": "minecraft:chain"
-    },
-    {
       "target_runtime_id": -210,
       "wire_name": "minecraft:lava_cauldron",
       "resolved_name": "minecraft:lava_cauldron"

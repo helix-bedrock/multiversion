@@ -74,7 +74,7 @@ func (data *runtimeData) itemMapper(native []protocol.ItemEntry) (*mapping.ItemM
 	if len(native) == 0 {
 		return nil, fmt.Errorf("native item registry is empty")
 	}
-	created, err := mapping.NewItemMapperAllowingTargetOnly(native, data.targetItems, itemconv.CurrentNameWithChain)
+	created, err := mapping.NewItemMapperAllowingTargetOnly(native, data.targetItems, itemconv.CurrentName)
 	if err != nil {
 		return nil, err
 	}

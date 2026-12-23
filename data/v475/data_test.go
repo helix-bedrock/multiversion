@@ -73,7 +73,7 @@ func TestFallbackReport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := fmt.Sprintf("%x", sha256.Sum256(data)), "53bc2d6877dcf46099281f5840fe4e8f4456c5228094e915ef19c6c3e6b6241f"; got != want {
+	if got, want := fmt.Sprintf("%x", sha256.Sum256(data)), "3010cb55a9aab1f5bd20d1e9c43e8d21f6172e1408b716cc7084b8af27cb416d"; got != want {
 		t.Fatalf("fallback SHA256: got %s, want %s", got, want)
 	}
 	var report struct {
@@ -84,7 +84,7 @@ func TestFallbackReport(t *testing.T) {
 	if err := json.Unmarshal(data, &report); err != nil {
 		t.Fatal(err)
 	}
-	if len(report.Blocks) != 9621 || len(report.Items) != 934 || len(report.TargetItems) != 11 {
+	if len(report.Blocks) != 9621 || len(report.Items) != 934 || len(report.TargetItems) != 10 {
 		t.Fatalf("fallback counts: %d/%d/%d", len(report.Blocks), len(report.Items), len(report.TargetItems))
 	}
 }

@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/helix-bedrock/multiversion/internal/vanilla"
 	"github.com/helix-bedrock/protocol"
 )
 
@@ -114,7 +115,7 @@ func newItemMapperWithResolver(native []protocol.ItemEntry, target map[string]Ta
 		targetWireNames[entry.RuntimeID], targetNames[entry.RuntimeID] = name, resolvedName
 		targetByWire[name] = entry.RuntimeID
 		targetResolvedByWire[name] = resolvedName
-		if previousID, exists := targetByName[resolvedName]; !exists || (name == resolvedName && targetSourceNames[resolvedName] != resolvedName) || (name != resolvedName && targetSourceNames[resolvedName] != resolvedName && entry.RuntimeID < previousID) {
+		if previousID, exists := targetByName[resolvedName]; !exists || betterItemName(resolvedName, name, entry.RuntimeID, targetSourceNames[resolvedName], previousID) {
 			targetByName[resolvedName] = entry.RuntimeID
 			targetSourceNames[resolvedName] = name
 		}
@@ -183,6 +184,28 @@ func newItemMapperWithResolver(native []protocol.ItemEntry, target map[string]Ta
 		fallbacks:            fallbacks,
 		targetFallbacks:      targetFallbacks,
 	}, nil
+}
+
+// betterItemName reports whether an older version's item called name shows today's item resolved
+// better than the item called previous, when both become resolved. The unchanged name is best, then
+// the item a player holds before the block item of the same block, then the lower network ID.
+func betterItemName(resolved, name string, runtimeID int32, previous string, previousID int32) bool {
+	if rank, previousRank := itemNameRank(resolved, name), itemNameRank(resolved, previous); rank != previousRank {
+		return rank < previousRank
+	}
+	return runtimeID < previousID
+}
+
+// itemNameRank orders the names of betterItemName, the best one lowest.
+func itemNameRank(resolved, name string) int {
+	switch {
+	case name == resolved:
+		return 0
+	case !strings.HasPrefix(name, vanilla.BlockItemNamespace):
+		return 1
+	default:
+		return 2
+	}
 }
 
 // TargetWireRuntimeID resolves the identifier exactly as advertised by the

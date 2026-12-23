@@ -220,8 +220,8 @@ func targetFurnaceRecipes(runtime *runtimeData) []targetFurnaceRecipe {
 	}
 	result := make([]targetFurnaceRecipe, 0, len(runtime.furnaces))
 	for _, source := range runtime.furnaces {
-		inputID, inputOK := items.TargetRuntimeID(itemconv.CurrentNameWithChain(source.Input.Name))
-		outputID, outputOK := items.TargetRuntimeID(itemconv.CurrentNameWithChain(source.Output.Name))
+		inputID, inputOK := items.TargetRuntimeID(itemconv.CurrentName(source.Input.Name))
+		outputID, outputOK := items.TargetRuntimeID(itemconv.CurrentName(source.Output.Name))
 		if !inputOK || !outputOK {
 			continue
 		}

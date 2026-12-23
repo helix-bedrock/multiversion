@@ -8,20 +8,14 @@ import (
 	"github.com/helix-bedrock/multiversion/internal/vanilla"
 )
 
-// CurrentName returns today's identifier of the item that an older version calls name. A chain's
-// block item becomes vanilla.Chain, which today's game does not have: see CurrentNameWithChain.
+// CurrentName returns today's identifier of the item that an older version calls name.
 func CurrentName(name string) string {
 	resolved := BlockItemName(itemupgrader.Upgrade(itemupgrader.ItemMeta{Name: name}).Name)
-	if resolved == vanilla.Reeds {
+	switch resolved {
+	case vanilla.Reeds:
 		return vanilla.SugarCane
-	}
-	return resolved
-}
-
-// CurrentNameWithChain is CurrentName, but a chain's block item becomes today's iron chain too.
-func CurrentNameWithChain(name string) string {
-	resolved := CurrentName(name)
-	if resolved == vanilla.Chain {
+	case vanilla.Chain:
+		// The item itself is renamed by the upgrade above; this is the chain's block item.
 		return vanilla.IronChain
 	}
 	return resolved

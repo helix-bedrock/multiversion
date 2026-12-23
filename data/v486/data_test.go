@@ -74,7 +74,7 @@ func TestFallbackReport(t *testing.T) {
 		t.Fatal(err)
 	}
 	data = bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n"))
-	if got, want := fmt.Sprintf("%x", sha256.Sum256(data)), "a8f8ac92ded30dd9ef08634c3bbd8da38689cff8b10338aa02bb10c374fedadf"; got != want {
+	if got, want := fmt.Sprintf("%x", sha256.Sum256(data)), "b9ee941a8217887b68d1529e1ac31d5ca6ddb73ae96ce95a40a45d1b0b631938"; got != want {
 		t.Fatalf("fallback report SHA256: got %s, want %s", got, want)
 	}
 	var report struct {
@@ -91,7 +91,7 @@ func TestFallbackReport(t *testing.T) {
 	if got, want := len(report.ItemFallbacks), 926; got != want {
 		t.Fatalf("item fallback count: got %d, want %d", got, want)
 	}
-	if got, want := len(report.TargetItemFallbacks), 13; got != want {
+	if got, want := len(report.TargetItemFallbacks), 12; got != want {
 		t.Fatalf("target item fallback count: got %d, want %d", got, want)
 	}
 }
