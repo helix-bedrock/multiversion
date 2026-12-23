@@ -164,6 +164,7 @@ func TestSnapshotHashes(t *testing.T) {
 		"crafting_data.nbt":  "773db76fe64210e38c5e71888103996b681cd806a6884f40cefa755e0e96deac",
 		"furnace_data.nbt":   "abd6c8e276456ea108bfec015f0d62fa9e6527c976f3032c2317670a4cb92880",
 		"potion_data.nbt":    "9dfd5d90f464529e9b4821ed58eaf7557637695f00719c7f965e4ab88674b90d",
+		"sound_events.txt":   "b2411a224adf5dceae0ab67ee10cae5a3d81ce599785e8a2bfa1f316e275f1be",
 	}
 	for name, expected := range want {
 		data, ok := RawSnapshot(name)
@@ -173,5 +174,14 @@ func TestSnapshotHashes(t *testing.T) {
 		if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != expected {
 			t.Fatalf("snapshot %q SHA256: got %s, want %s", name, got, expected)
 		}
+	}
+}
+
+func TestSoundEvents(t *testing.T) {
+	if err := SoundEvents().Err(); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := SoundEvents().Len(), 599; got != want {
+		t.Fatalf("length of the sound table: got %d, want %d", got, want)
 	}
 }

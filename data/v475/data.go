@@ -8,6 +8,7 @@ import (
 	"fmt"
 
 	"github.com/helix-bedrock/multiversion/data/datafile"
+	"github.com/helix-bedrock/multiversion/mapping"
 	"github.com/helix-bedrock/protocol/nbt"
 )
 
@@ -22,7 +23,13 @@ var (
 	legacyStateData []byte
 	//go:embed biome_definitions.nbt
 	biomeDefinitionData []byte
+	//go:embed sound_events.txt
+	soundEventData string
 )
+
+// soundEvents is the table of soundEventData: the numbers are those of gophertunnel c40bf828, the names are
+// today's (gophertunnel 6353c49 and later).
+var soundEvents = mapping.NewSoundTable(soundEventData)
 
 // BlockState is one exact state in the historical network block registry.
 type BlockState struct {
@@ -111,6 +118,9 @@ func LegacyStates() ([]LegacyStateMapping, error) {
 // embedded in gophertunnel's final protocol-475 connection implementation.
 func BiomeDefinitions() []byte { return bytes.Clone(biomeDefinitionData) }
 
+// SoundEvents returns the version's level sounds and their numbers.
+func SoundEvents() *mapping.SoundTable { return soundEvents }
+
 // RawSnapshot returns a copy of one embedded source blob by file name.
 func RawSnapshot(name string) ([]byte, bool) {
 	var data []byte
@@ -125,6 +135,8 @@ func RawSnapshot(name string) ([]byte, bool) {
 		data = legacyStateData
 	case datafile.BiomeDefinitions:
 		data = biomeDefinitionData
+	case datafile.SoundEvents:
+		data = []byte(soundEventData)
 	default:
 		return nil, false
 	}

@@ -114,7 +114,7 @@ func (p Protocol) convertGameplayFromLatest(pk packet.Packet, conn version.Sessi
 		return []packet.Packet{&cloned}
 
 	case *packet.LevelSoundEvent:
-		if _, ok := legacySoundToID[current.SoundType]; !ok {
+		if _, ok := levelSounds.Sounds.ID(current.SoundType); !ok {
 			return nil
 		}
 		cloned := *current

@@ -27,6 +27,8 @@ const (
 	PotionData = "potion_data.nbt"
 	// SmithingData has the smithing recipes.
 	SmithingData = "smithing_data.nbt"
+	// SoundEvents has the number and name of each level sound, one per line.
+	SoundEvents = "sound_events.txt"
 	// VanillaItems has the item table: names, runtime IDs and versions.
 	VanillaItems = "vanilla_items.nbt"
 )

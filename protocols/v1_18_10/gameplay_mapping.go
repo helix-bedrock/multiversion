@@ -157,7 +157,7 @@ func (p Protocol) convertGameplayFromLatest(pk packet.Packet, conn version.Sessi
 		if door := packetconv.LegacyDoorSound(current); door != nil {
 			return []packet.Packet{door}
 		}
-		if _, ok := legacySoundEvents[current.SoundType]; !ok {
+		if _, ok := levelSounds.Sounds.ID(current.SoundType); !ok {
 			return nil
 		}
 		cloned := *current

@@ -87,7 +87,7 @@ func downgradePacket(pk packet.Packet, conn version.Session) []packet.Packet {
 		cloned.Locks &= packet.ClientInputLockCamera | packet.ClientInputLockMovement
 		pk = &cloned
 	case *packet.LevelSoundEvent:
-		if _, ok := legacySoundToID[current.SoundType]; !ok {
+		if _, ok := levelSounds.Sounds.ID(current.SoundType); !ok {
 			return nil
 		}
 	case *packet.MoveActorAbsolute:
