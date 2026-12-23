@@ -31,6 +31,14 @@ go test -race ./...
 - `tools`: separate modules that build against old gophertunnel versions to
   produce reference data. Do not change their imports to Helix.
 
+## No hard-coded values (strict)
+
+No raw strings, keys, IDs or numbers for things that have a name: use typed values, or one named
+constant in the package that owns them. Values belong to their type as fields and methods, come from
+the game data or a rule, and have one source; no copied code and no special cases. What a server
+owner may want to change goes in the config. Never add a new one, fix what you touch. Full rule:
+"No hard-coded values" in `../.github/AGENT_RULES.md`.
+
 ## Invariants: do not break these
 
 1. Data files are byte-exact: their SHA-256 is tested. Never let line endings
