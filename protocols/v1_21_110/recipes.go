@@ -126,7 +126,7 @@ func marshalShapedRecipe(io *wireIO, recipe *protocol.ShapedRecipe) {
 	io.String(&recipe.RecipeID)
 	io.Varint32(&recipe.Width)
 	io.Varint32(&recipe.Height)
-	protocol.FuncSliceOfLen(io.directional(), uint32(recipe.Width*recipe.Height), &recipe.Input, io.ItemDescriptorCount)
+	packetio.ShapedInput(io.directional(), recipe, io.ItemDescriptorCount)
 	protocol.FuncSlice(io.directional(), &recipe.Output, io.Item)
 	io.UUID(&recipe.UUID)
 	io.String(&recipe.Block)

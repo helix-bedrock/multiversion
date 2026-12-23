@@ -9,15 +9,13 @@ import (
 
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
-	"github.com/helix-bedrock/protocol/version"
 )
 
 // TestSkinListLengthsAreBounded puts a length of a million at every place of a small skin packet and checks that no
 // version reserves memory for values the packet cannot hold.
 func TestSkinListLengthsAreBounded(t *testing.T) {
 	const claimed, allowed = 1 << 20, 4 << 20
-	for _, p := range []version.Protocol{V1_26_45(), V1_26_44(), V1_26_30(), V1_26_20(), V1_26_10(), V1_26_0(),
-		V1_21_130(), V1_21_110(), V1_21_100(), V1_21_50(), V1_21_40(), V1_18_10(), V1_18_0(), V1_16_100()} {
+	for _, p := range everyVersion() {
 		t.Run(p.Ver(), func(t *testing.T) {
 			create := p.Packets(true)[packet.IDPlayerSkin]
 			var valid bytes.Buffer

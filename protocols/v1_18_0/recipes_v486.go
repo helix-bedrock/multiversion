@@ -102,12 +102,9 @@ func marshalShapedRecipeV475(io *wireIO, recipe *protocol.ShapedRecipe) {
 	io.String(&recipe.RecipeID)
 	io.Varint32(&recipe.Width)
 	io.Varint32(&recipe.Height)
-	if io.reading {
-		recipe.Input = make([]protocol.ItemDescriptorCount, recipe.Width*recipe.Height)
-	}
-	for index := range recipe.Input {
-		marshalRecipeIngredientV475(io, &recipe.Input[index])
-	}
+	packetio.ShapedInput(io.directional(), recipe, func(ingredient *protocol.ItemDescriptorCount) {
+		marshalRecipeIngredientV475(io, ingredient)
+	})
 	protocol.FuncSlice(io.directional(), &recipe.Output, io.Item)
 	io.UUID(&recipe.UUID)
 	io.String(&recipe.Block)
