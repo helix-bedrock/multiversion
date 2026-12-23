@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/helix-bedrock/multiversion/internal/legacyskin"
+	"github.com/helix-bedrock/multiversion/internal/packetio"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 )
@@ -22,6 +23,7 @@ func marshalPlayerList(io *wireIO, raw packet.Packet) {
 	count := uint32(len(pk.Entries))
 	io.Varuint32(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		pk.Entries = make([]protocol.PlayerListEntry, count)
 	}
 	for index := range pk.Entries {
@@ -122,6 +124,7 @@ func funcIOSliceUint32Length[T any](io *wireIO, values *[]T, marshal func(protoc
 	count := uint32(len(*values))
 	io.Uint32(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		*values = make([]T, count)
 	}
 	for index := range *values {
@@ -170,6 +173,7 @@ func marshalPieceTint(raw protocol.IO, tint *protocol.PersonaPieceTintColour) {
 		io.InvalidValue(count, "persona tint colour count", "must be four")
 		return
 	}
+	count = packetio.Count(io.IO, count)
 	for index := uint32(0); index < count; index++ {
 		value := legacyARGB(tint.Colours[index])
 		io.String(&value)

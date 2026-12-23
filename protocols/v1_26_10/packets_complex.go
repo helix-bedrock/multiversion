@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/go-gl/mathgl/mgl32"
+	"github.com/helix-bedrock/multiversion/internal/packetio"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 )
@@ -350,6 +351,7 @@ func funcSliceUint32[T any](io *wireIO, values *[]T, marshal func(*T)) {
 	count := uint32(len(*values))
 	io.Uint32(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		*values = make([]T, count)
 	}
 	for i := range *values {

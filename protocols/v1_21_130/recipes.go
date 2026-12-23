@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	v898 "github.com/helix-bedrock/multiversion/data/v898"
+	"github.com/helix-bedrock/multiversion/internal/packetio"
 	"github.com/helix-bedrock/multiversion/mapping"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
@@ -33,6 +34,7 @@ func marshalCraftingData(io *wireIO, raw packet.Packet) {
 	if io.reading {
 		var count uint32
 		io.Varuint32(&count)
+		count = packetio.Count(io.IO, count)
 		for range count {
 			var recipeType int32
 			io.Varint32(&recipeType)

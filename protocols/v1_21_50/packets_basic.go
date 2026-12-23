@@ -326,6 +326,7 @@ func funcSliceUint16[T any](io *wireIO, values *[]T, marshal func(*T)) {
 	count := uint16(len(*values))
 	io.Uint16(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		*values = make([]T, count)
 	}
 	for i := range *values {

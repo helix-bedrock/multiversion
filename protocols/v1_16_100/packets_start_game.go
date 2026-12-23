@@ -3,6 +3,7 @@ package v1_16_100
 import (
 	"fmt"
 
+	"github.com/helix-bedrock/multiversion/internal/packetio"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/nbt"
 	"github.com/helix-bedrock/protocol/packet"
@@ -126,6 +127,7 @@ func marshalStartGameBlocks(io *wireIO, blocks *[]protocol.BlockEntry) {
 	count := uint32(len(entries))
 	io.Varuint32(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		entries = make([]protocol.BlockEntry, count)
 	}
 	for index := range entries {
@@ -200,6 +202,7 @@ func marshalStartGameItems(io *wireIO) {
 	count := uint32(len(items))
 	io.Varuint32(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		items = make([]protocol.ItemEntry, count)
 	}
 	for index := range items {
@@ -229,6 +232,7 @@ func marshalCreativeContent(io *wireIO, raw packet.Packet) {
 	io.Varuint32(&count)
 	if io.reading {
 		pk.Groups = nil
+		count = packetio.Count(io.IO, count)
 		pk.Items = make([]protocol.CreativeItem, count)
 	}
 	for index := range pk.Items {

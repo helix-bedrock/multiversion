@@ -3,6 +3,7 @@ package v1_21_40
 import (
 	"math"
 
+	"github.com/helix-bedrock/multiversion/internal/packetio"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 )
@@ -25,6 +26,7 @@ func marshalCommandEnum827(io *wireIO, value *protocol.CommandEnum, enumValueCou
 	count := uint32(len(value.ValueIndices))
 	io.Varuint32(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		value.ValueIndices = make([]uint32, count)
 	}
 	for index := range value.ValueIndices {
@@ -65,6 +67,7 @@ func marshalCommand827(raw protocol.IO, value *protocol.Command) {
 	count := uint32(len(value.ChainedSubcommandOffsets))
 	io.Varuint32(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		value.ChainedSubcommandOffsets = make([]uint32, count)
 	}
 	for index := range value.ChainedSubcommandOffsets {

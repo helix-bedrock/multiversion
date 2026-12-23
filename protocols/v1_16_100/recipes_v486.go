@@ -1,6 +1,7 @@
 package v1_16_100
 
 import (
+	"github.com/helix-bedrock/multiversion/internal/packetio"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 )
@@ -59,6 +60,7 @@ func marshalCraftingDataWrite(io *wireIO, pk *packet.CraftingData) {
 func marshalCraftingDataRead(io *wireIO, pk *packet.CraftingData) {
 	var count uint32
 	io.Varuint32(&count)
+	count = packetio.Count(io.IO, count)
 	for range count {
 		var recipeType int32
 		io.Varint32(&recipeType)

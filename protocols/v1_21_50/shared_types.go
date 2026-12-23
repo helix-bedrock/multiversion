@@ -35,6 +35,7 @@ func marshalEntityMetadata(io *wireIO, metadata *protocol.EntityMetadata) {
 	count := uint32(len(*metadata))
 	io.Varuint32(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		for range count {
 			var key, dataType uint32
 			io.Varuint32(&key)
@@ -262,6 +263,7 @@ func marshalSkinAnimations(io *wireIO, animations *[]protocol.SkinAnimation) {
 	count := uint32(len(*animations))
 	io.Uint32(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		*animations = make([]protocol.SkinAnimation, count)
 	}
 	for i := range *animations {
@@ -279,6 +281,7 @@ func marshalPersonaPieces(io *wireIO, pieces *[]protocol.PersonaPiece) {
 	count := uint32(len(*pieces))
 	io.Uint32(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		*pieces = make([]protocol.PersonaPiece, count)
 	}
 	for i := range *pieces {
@@ -303,6 +306,7 @@ func marshalPersonaTints(io *wireIO, tints *[]protocol.PersonaPieceTintColour) {
 	count := uint32(len(*tints))
 	io.Uint32(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		*tints = make([]protocol.PersonaPieceTintColour, count)
 	}
 	for i := range *tints {
@@ -310,6 +314,7 @@ func marshalPersonaTints(io *wireIO, tints *[]protocol.PersonaPieceTintColour) {
 		io.String(&tint.PieceType)
 		colourCount := uint32(len(tint.Colours))
 		io.Uint32(&colourCount)
+		colourCount = packetio.Count(io.IO, colourCount)
 		for colourIndex := uint32(0); colourIndex < colourCount; colourIndex++ {
 			colourString := "#0"
 			if int(colourIndex) < len(tint.Colours) {
