@@ -8,6 +8,8 @@ github.com/go-jose/go-jose/v4 v4.1.5 h1:RjgjO2LOtWOJKUC5wpwY9LR3B3vwVAz6JS2YHfYU
 github.com/go-jose/go-jose/v4 v4.1.5/go.mod h1:x4oUasVrzR7071A4TnHLGSPpNOm2a21K9Kf04k1rs08=
 github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
 github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
+github.com/helix-bedrock/helix-data/namecheck v0.0.0-20261223063123-75499a6222f4 h1:0lOucp92mHNcl6rCCrK9NLvMs/1gzaW27iflgqYbolA=
+github.com/helix-bedrock/helix-data/namecheck v0.0.0-20261223063123-75499a6222f4/go.mod h1:0Q7tTvV/ZgOClxGboLCpV4BvhGUIhKdn3WKL0Auin/Q=
 github.com/helix-bedrock/protocol v0.0.0-20261011210845-220fb613d69c h1:6svrtc/qKAvcayw7ZJWGt8waLcwhsPFtyXnDFCp+kRo=
 github.com/helix-bedrock/protocol v0.0.0-20261011210845-220fb613d69c/go.mod h1:buGOgUGeJLae2ago+UMiFKjyeE250TTiZx0L8XMFk4s=
 github.com/klauspost/compress v1.20.1 h1:T7kKElXUMXrUJ2E9QhQhxFtcK5rPyLdsGZvdbLMPdiQ=

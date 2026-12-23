@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/helix-bedrock/multiversion/internal/legacyform"
 	"github.com/helix-bedrock/protocol/packet"
 )
 
@@ -50,7 +51,7 @@ func TestMenuFormConversion(t *testing.T) {
 
 func TestCustomFormConversion(t *testing.T) {
 	input := []byte(`{"type":"custom_form","title":"settings","content":[{"type":"header","text":"section"},{"type":"divider","text":""},{"type":"label","text":"help"},{"type":"input","text":"name","default":"","placeholder":"name","tooltip":"tip"}]}`)
-	got := targetFormData(input)
+	got := legacyform.Downgrade(input)
 	var form map[string]any
 	if err := json.Unmarshal(got, &form); err != nil {
 		t.Fatal(err)
@@ -76,7 +77,7 @@ func TestUnchangedFormDataIsCloned(t *testing.T) {
 		[]byte(`{"type":"modal","title":"confirm","content":"body","button1":"yes","button2":"no"}`),
 		[]byte(`not-json`),
 	} {
-		got := targetFormData(input)
+		got := legacyform.Downgrade(input)
 		if !bytes.Equal(got, input) {
 			t.Fatalf("unchanged form differs: got %s, want %s", got, input)
 		}

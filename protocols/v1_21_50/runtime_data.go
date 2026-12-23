@@ -2,11 +2,10 @@ package v1_21_50
 
 import (
 	"fmt"
-	"strings"
 	"sync"
 
-	"github.com/df-mc/worldupgrader/itemupgrader"
 	v766 "github.com/helix-bedrock/multiversion/data/v766"
+	"github.com/helix-bedrock/multiversion/internal/itemconv"
 	"github.com/helix-bedrock/multiversion/mapping"
 	"github.com/helix-bedrock/protocol"
 )
@@ -75,7 +74,7 @@ func (data *runtimeData) itemMapper(native []protocol.ItemEntry) (*mapping.ItemM
 	if len(native) == 0 {
 		return nil, fmt.Errorf("native item registry is empty")
 	}
-	created, err := mapping.NewItemMapperAllowingTargetOnly(native, data.targetItems, resolveTargetItemName)
+	created, err := mapping.NewItemMapperAllowingTargetOnly(native, data.targetItems, itemconv.CurrentNameWithChain)
 	if err != nil {
 		return nil, err
 	}
@@ -86,20 +85,6 @@ func (data *runtimeData) itemMapper(native []protocol.ItemEntry) (*mapping.ItemM
 	items = data.items
 	data.itemsMu.Unlock()
 	return items, nil
-}
-
-func resolveTargetItemName(name string) string {
-	resolved := itemupgrader.Upgrade(itemupgrader.ItemMeta{Name: name}).Name
-	if strings.HasPrefix(resolved, "minecraft:item.") {
-		resolved = "minecraft:" + strings.TrimPrefix(resolved, "minecraft:item.")
-	}
-	if resolved == "minecraft:reeds" {
-		resolved = "minecraft:sugar_cane"
-	}
-	if resolved == "minecraft:chain" {
-		resolved = "minecraft:iron_chain"
-	}
-	return resolved
 }
 
 func (data *runtimeData) currentItemMapper() *mapping.ItemMapper {

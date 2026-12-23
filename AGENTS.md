@@ -24,9 +24,12 @@ go test -race ./...
 
 - Root package: `Config`, `ProtocolsWithRegistries` and one constructor per version.
 - `protocols/v<version>`: one adapter per version family.
-- `data/v<protocol>`: embedded registry snapshots for each version.
+- `data/v<protocol>`: embedded registry snapshots for each version; `data/datafile` names their files.
 - `mapping`: block, item and biome mapping.
-- `internal`: shared conversion helpers.
+- `internal`: shared conversion helpers: `vanilla` (identifiers conversions look for, old and new),
+  `legacyskin` (the words older versions send for skins), `legacyform` (older form documents),
+  `fallbackreport` (`FallbackReportJSON`). A conversion two versions share goes here, not in both.
+- `test/names`: no string literal without a name; `debt.txt` lists what is left (the sound tables).
 - `versions`: notes on every version family (wire, mapping, chunks).
 - `tools`: separate modules that build against old gophertunnel versions to
   produce reference data. Do not change their imports to Helix.

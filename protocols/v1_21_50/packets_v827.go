@@ -322,7 +322,7 @@ func marshalCameraAimAssistPresets(io *wireIO, raw packet.Packet) {
 	}
 	protocol.FuncIOSlice(io.directional(), &groups, func(raw protocol.IO, categories *[]protocol.CameraAimAssistCategory) {
 		legacy := asWireIO(raw)
-		identifier := "default"
+		identifier := packetconv.DefaultAimAssistGroup
 		legacy.String(&identifier)
 		protocol.FuncIOSlice(legacy.directional(), categories, func(raw protocol.IO, category *protocol.CameraAimAssistCategory) {
 			categoryIO := asWireIO(raw)
@@ -333,7 +333,7 @@ func marshalCameraAimAssistPresets(io *wireIO, raw packet.Packet) {
 	protocol.FuncIOSlice(io.directional(), &pk.Presets, func(raw protocol.IO, preset *protocol.CameraAimAssistPreset) {
 		legacy := asWireIO(raw)
 		legacy.String(&preset.Identifier)
-		categoryGroup := "default"
+		categoryGroup := packetconv.DefaultAimAssistGroup
 		legacy.String(&categoryGroup)
 		protocol.FuncSlice(legacy.directional(), &preset.BlockExclusions, legacy.String)
 		protocol.FuncSlice(legacy.directional(), &preset.LiquidTargets, legacy.String)

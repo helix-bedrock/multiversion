@@ -194,7 +194,7 @@ func marshalEnvironmentAttribute(io *wireIO, value *protocol.EnvironmentAttribut
 	protocol.OptionalMarshaler(io.directional(), &value.ToAttribute)
 	io.Uint32(&value.CurrentTransitionTicks)
 	io.Uint32(&value.TotalTransitionTicks)
-	easing := "linear"
+	easing := easingNames[0]
 	if !io.reading {
 		if value.EaseType < 0 || int(value.EaseType) >= len(easingNames) {
 			io.InvalidValue(value.EaseType, "attribute easing type", "unknown easing type")

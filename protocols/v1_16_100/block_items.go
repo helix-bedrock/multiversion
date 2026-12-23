@@ -2,10 +2,10 @@ package v1_16_100
 
 import (
 	"fmt"
-	"strings"
 	"sync"
 
 	v419data "github.com/helix-bedrock/multiversion/data/v419"
+	"github.com/helix-bedrock/multiversion/internal/itemconv"
 	"github.com/helix-bedrock/multiversion/mapping"
 )
 
@@ -47,7 +47,7 @@ func loadTargetBlockItems() blockItemTables {
 			return blockItemTables{err: fmt.Errorf("build protocol 419 block item state key %d: %w", runtimeID, err)}
 		}
 		t.metadata[stateKey] = metadata[runtimeID]
-		key := targetBlockItemKey{name: normaliseTargetBlockItemName(state.Name), meta: metadata[runtimeID]}
+		key := targetBlockItemKey{name: itemconv.BlockItemName(state.Name), meta: metadata[runtimeID]}
 		if _, exists := t.states[key]; !exists {
 			t.states[key] = mapping.BlockState{Name: state.Name, Properties: state.Properties, Version: state.Version}
 		}
@@ -65,13 +65,6 @@ func targetBlockItemMeta(state mapping.BlockState) (int16, bool) {
 }
 
 func targetBlockItemState(name string, metadata uint32) (mapping.BlockState, bool) {
-	state, ok := targetBlockItems().states[targetBlockItemKey{name: normaliseTargetBlockItemName(name), meta: int16(metadata)}]
+	state, ok := targetBlockItems().states[targetBlockItemKey{name: itemconv.BlockItemName(name), meta: int16(metadata)}]
 	return state, ok
-}
-
-func normaliseTargetBlockItemName(name string) string {
-	if strings.HasPrefix(name, "minecraft:item.") {
-		return "minecraft:" + strings.TrimPrefix(name, "minecraft:item.")
-	}
-	return name
 }

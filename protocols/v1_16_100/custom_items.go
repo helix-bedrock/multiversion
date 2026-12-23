@@ -1,6 +1,7 @@
 package v1_16_100
 
 import (
+	"github.com/helix-bedrock/multiversion/mapping"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/nbt"
 	"github.com/helix-bedrock/protocol/packet"
@@ -25,7 +26,7 @@ func marshalItemComponents(io *wireIO, raw packet.Packet) {
 		legacy.NBT(&entry.Data, nbt.NetworkLittleEndian)
 		if io.reading {
 			entry.ComponentBased = true
-			if rid, ok := entry.Data["id"].(int32); ok {
+			if rid, ok := entry.Data[mapping.ItemKeyID].(int32); ok {
 				entry.RuntimeID = int16(rid)
 			}
 		}

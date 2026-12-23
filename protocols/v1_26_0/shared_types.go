@@ -13,6 +13,7 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 	"github.com/google/uuid"
+	"github.com/helix-bedrock/multiversion/internal/legacyskin"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/nbt"
 )
@@ -211,15 +212,6 @@ func marshalLegacyARGB(io protocol.IO, value *color.RGBA) {
 	*value = color.RGBA{A: byte(packed), R: byte(packed >> 8), G: byte(packed >> 16), B: byte(packed >> 24)}
 }
 
-var personaPieceTypes = [...]string{
-	"unknown", "persona_skeleton", "persona_body", "persona_skin", "persona_bottom", "persona_feet",
-	"persona_dress", "persona_top", "persona_high_pants", "persona_hands", "persona_outerwear",
-	"persona_facial_hair", "persona_mouth", "persona_eyes", "persona_hair", "persona_hood", "persona_back",
-	"persona_face_accessory", "persona_head", "persona_legs", "persona_left_leg", "persona_right_leg",
-	"persona_arms", "persona_left_arm", "persona_right_arm", "persona_capes", "persona_classic_skin",
-	"persona_emote", "unsupported",
-}
-
 func marshalSkin(io *wireIO, skin *protocol.Skin) {
 	if !io.reading {
 		copySkin := *skin
@@ -243,12 +235,12 @@ func marshalSkin(io *wireIO, skin *protocol.Skin) {
 	io.ByteSlice(&skin.AnimationData)
 	io.String(&skin.CapeID)
 	io.String(&skin.FullID)
-	armSize := "slim"
+	armSize := legacyskin.ArmSlim
 	if skin.ArmSize == protocol.ArmSizeWide {
-		armSize = "wide"
+		armSize = legacyskin.ArmWide
 	}
 	io.String(&armSize)
-	if strings.EqualFold(armSize, "wide") {
+	if strings.EqualFold(armSize, legacyskin.ArmWide) {
 		skin.ArmSize = protocol.ArmSizeWide
 	} else {
 		skin.ArmSize = protocol.ArmSizeSlim
@@ -291,16 +283,10 @@ func marshalPersonaPieces(io *wireIO, pieces *[]protocol.PersonaPiece) {
 	for i := range *pieces {
 		piece := &(*pieces)[i]
 		io.String(&piece.PieceID)
-		pieceType := "unknown"
-		if int(piece.PieceType) < len(personaPieceTypes) {
-			pieceType = personaPieceTypes[piece.PieceType]
-		}
+		pieceType := legacyskin.PieceName(piece.PieceType)
 		io.String(&pieceType)
-		for index, name := range personaPieceTypes {
-			if name == pieceType {
-				piece.PieceType = uint32(index)
-				break
-			}
+		if known, ok := legacyskin.PieceType(pieceType); ok {
+			piece.PieceType = known
 		}
 		packID := piece.PackID.String()
 		io.String(&packID)

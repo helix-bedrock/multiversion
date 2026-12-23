@@ -36,6 +36,14 @@ func setScoreFromLatest(pk *packet.SetScore) *setScore {
 	return &setScore{Entries: entries}
 }
 
+// scoreboardEntryNames are the words of the scoreboard identity types.
+var scoreboardEntryNames = [...]string{
+	protocol.ScoreboardIdentityRemove:     "remove",
+	protocol.ScoreboardIdentityPlayer:     "changeplayer",
+	protocol.ScoreboardIdentityEntity:     "changeentity",
+	protocol.ScoreboardIdentityFakePlayer: "changefakeplayer",
+}
+
 type scoreboardEntry protocol.ScoreboardEntry
 
 func (entry *scoreboardEntry) Marshal(io protocol.IO) {
@@ -43,12 +51,11 @@ func (entry *scoreboardEntry) Marshal(io protocol.IO) {
 	io.Varuint32(&variant)
 	entry.IdentityType = byte(variant)
 
-	typeNames := [...]string{"remove", "changeplayer", "changeentity", "changefakeplayer"}
-	if variant >= uint32(len(typeNames)) {
+	if variant >= uint32(len(scoreboardEntryNames)) {
 		io.UnknownEnumOption(variant, "scoreboard entry variant")
 		return
 	}
-	typeName := typeNames[variant]
+	typeName := scoreboardEntryNames[variant]
 	io.String(&typeName)
 	io.Varint64(&entry.EntryID)
 

@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/helix-bedrock/multiversion/internal/itemconv"
 	"github.com/helix-bedrock/multiversion/mapping"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
@@ -214,7 +215,7 @@ func TestResolveTargetItemName(t *testing.T) {
 		"minecraft:item.crimson_door": "minecraft:crimson_door",
 		"minecraft:item.reeds":        "minecraft:sugar_cane",
 	} {
-		if got := resolveTargetItemName(input); got != want {
+		if got := itemconv.CurrentName(input); got != want {
 			t.Fatalf("resolve %q: got %q, want %q", input, got, want)
 		}
 	}

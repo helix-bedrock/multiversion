@@ -6,8 +6,32 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/helix-bedrock/multiversion/internal/vanilla"
 	"github.com/helix-bedrock/protocol"
 )
+
+// Keys of a custom item's definition.
+const (
+	// ItemKeyID is the runtime ID, which versions up to 1.21.50 read from the definition.
+	ItemKeyID = "id"
+	// itemKeyName is the identifier.
+	itemKeyName = "name"
+	// itemKeyComponents holds the components by name.
+	itemKeyComponents = "components"
+	// itemKeyProperties, in the components, holds what every item has, such as its icon.
+	itemKeyProperties = "item_properties"
+	// itemKeyIcon, in the properties, is the icon.
+	itemKeyIcon = "minecraft:icon"
+	// itemKeyTextures, in the icon, holds its textures by use.
+	itemKeyTextures = "textures"
+	// itemKeyDefaultTexture, in the textures, is the one shown when there is no other.
+	itemKeyDefaultTexture = "default"
+	// itemKeyTexture, in an icon of 1.18 and older, is its only texture.
+	itemKeyTexture = "texture"
+)
+
+// experimentDataDrivenItems is the experiment that lets old clients use custom items.
+const experimentDataDrivenItems = "data_driven_items"
 
 // appendCustomItemDefinitions extends a historical snapshot with non-vanilla,
 // component-based items from the native server. Vanilla-only unknown items keep
@@ -22,7 +46,7 @@ func appendCustomItemDefinitions(native []protocol.ItemEntry, target map[string]
 	var custom []protocol.ItemEntry
 	names := make(map[string]struct{})
 	for _, entry := range native {
-		if !entry.ComponentBased || strings.HasPrefix(entry.Name, "minecraft:") || !strings.Contains(entry.Name, ":") {
+		if !entry.ComponentBased || strings.HasPrefix(entry.Name, vanilla.Namespace) || !strings.Contains(entry.Name, ":") {
 			continue
 		}
 		if _, duplicate := names[entry.Name]; duplicate {
@@ -95,15 +119,15 @@ func (m *ItemMapper) RegistryEntries(source []protocol.ItemEntry, targetProtocol
 			if entry.Data == nil {
 				entry.Data = make(map[string]any)
 			}
-			entry.Data["id"] = int32(entry.RuntimeID)
-			entry.Data["name"] = entry.Name
+			entry.Data[ItemKeyID] = int32(entry.RuntimeID)
+			entry.Data[itemKeyName] = entry.Name
 			if targetProtocol <= 486 {
-				components, _ := entry.Data["components"].(map[string]any)
-				properties, _ := components["item_properties"].(map[string]any)
-				icon, _ := properties["minecraft:icon"].(map[string]any)
-				textures, _ := icon["textures"].(map[string]any)
-				if texture, ok := textures["default"].(string); ok {
-					properties["minecraft:icon"] = map[string]any{"texture": texture}
+				components, _ := entry.Data[itemKeyComponents].(map[string]any)
+				properties, _ := components[itemKeyProperties].(map[string]any)
+				icon, _ := properties[itemKeyIcon].(map[string]any)
+				textures, _ := icon[itemKeyTextures].(map[string]any)
+				if texture, ok := textures[itemKeyDefaultTexture].(string); ok {
+					properties[itemKeyIcon] = map[string]any{itemKeyTexture: texture}
 				}
 			}
 		}
@@ -118,5 +142,5 @@ func (m *ItemMapper) CustomItemExperiments() []protocol.ExperimentData {
 	if !m.HasCustomItems() {
 		return nil
 	}
-	return []protocol.ExperimentData{{Name: "data_driven_items", Enabled: true}}
+	return []protocol.ExperimentData{{Name: experimentDataDrivenItems, Enabled: true}}
 }

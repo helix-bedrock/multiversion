@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
+	"github.com/helix-bedrock/multiversion/internal/legacyskin"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 )
@@ -141,10 +142,10 @@ func marshalSkinAnimation(raw protocol.IO, animation *protocol.SkinAnimation) {
 func marshalPersonaPiece(raw protocol.IO, piece *protocol.PersonaPiece) {
 	io := asWireIO(raw)
 	io.String(&piece.PieceID)
-	pieceType := legacyPieceType(piece.PieceType)
+	pieceType := legacyskin.PieceName118(piece.PieceType)
 	io.String(&pieceType)
 	if io.reading {
-		piece.PieceType = nativePieceType(pieceType)
+		piece.PieceType = legacyskin.PieceType118(pieceType)
 	}
 	packID := piece.PackID.String()
 	io.String(&packID)
@@ -180,40 +181,16 @@ func marshalPieceTint(raw protocol.IO, tint *protocol.PersonaPieceTintColour) {
 
 func legacyArmSize(value uint8) string {
 	if value == protocol.ArmSizeSlim {
-		return "slim"
+		return legacyskin.ArmSlim
 	}
-	return "wide"
+	return legacyskin.ArmWide
 }
 
 func nativeArmSize(value string) uint8 {
-	if strings.EqualFold(value, "slim") {
+	if strings.EqualFold(value, legacyskin.ArmSlim) {
 		return protocol.ArmSizeSlim
 	}
 	return protocol.ArmSizeWide
-}
-
-var pieceTypes = []string{
-	"unsupported", "persona_skeleton", "persona_body", "persona_skin", "persona_bottom", "persona_feet",
-	"persona_dress", "persona_top", "persona_high_pants", "persona_hands", "persona_outerwear", "persona_facial_hair",
-	"persona_mouth", "persona_eyes", "persona_hair", "persona_hood", "persona_back", "persona_face_accessory",
-	"persona_head", "persona_legs", "persona_left_leg", "persona_right_leg", "persona_arms", "persona_left_arm",
-	"persona_right_arm", "persona_capes", "persona_classic_skin", "persona_emote", "unsupported",
-}
-
-func legacyPieceType(value uint32) string {
-	if int(value) >= len(pieceTypes) {
-		return "unsupported"
-	}
-	return pieceTypes[value]
-}
-
-func nativePieceType(value string) uint32 {
-	for index, candidate := range pieceTypes {
-		if value == candidate {
-			return uint32(index)
-		}
-	}
-	return protocol.PieceTypeUnsupported
 }
 
 func legacyRGB(value color.RGBA) string {

@@ -3,6 +3,8 @@ package v1_18_10
 import (
 	"bytes"
 
+	"github.com/helix-bedrock/multiversion/internal/legacyform"
+
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 )
@@ -114,7 +116,7 @@ func marshalModalFormResponse(io *wireIO, raw packet.Packet) {
 	if io.reading {
 		var response []byte
 		io.ByteSlice(&response)
-		if bytes.Equal(bytes.TrimSpace(response), []byte("null")) {
+		if bytes.Equal(bytes.TrimSpace(response), []byte(legacyform.Closed)) {
 			pk.ResponseData = protocol.Optional[[]byte]{}
 			pk.CancelReason = protocol.Option(uint8(packet.ModalFormCancelReasonUserClosed))
 		} else {

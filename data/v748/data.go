@@ -7,6 +7,7 @@ import (
 	_ "embed"
 	"fmt"
 
+	"github.com/helix-bedrock/multiversion/data/datafile"
 	"github.com/helix-bedrock/protocol/nbt"
 )
 
@@ -204,21 +205,21 @@ func Smithing() ([]ShapelessRecipe, error) {
 func RawSnapshot(name string) ([]byte, bool) {
 	var data []byte
 	switch name {
-	case "block_states.nbt":
+	case datafile.BlockStates:
 		data = blockStateData
-	case "item_runtime_ids.nbt":
+	case datafile.ItemRuntimeIDs:
 		data = itemRuntimeIDData
-	case "creative_items.nbt":
+	case datafile.CreativeItems:
 		data = creativeItemData
-	case "crafting_data.nbt":
+	case datafile.CraftingData:
 		data = craftingData
-	case "potion_data.nbt":
+	case datafile.PotionData:
 		data = potionData
-	case "furnace_data.nbt":
+	case datafile.FurnaceData:
 		data = furnaceData
-	case "smithing_data.nbt":
+	case datafile.SmithingData:
 		data = smithingData
-	case "biome_definitions.nbt":
+	case datafile.BiomeDefinitions:
 		data = biomeDefinitionData
 	default:
 		return nil, false

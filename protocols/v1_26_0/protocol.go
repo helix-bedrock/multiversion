@@ -3,13 +3,10 @@
 package v1_26_0
 
 import (
-	"encoding/json"
-	"fmt"
-	"sort"
-
 	"github.com/helix-bedrock/multiversion/internal/packetconv"
 	"github.com/helix-bedrock/multiversion/protocols/v1_26_45"
 
+	"github.com/helix-bedrock/multiversion/internal/fallbackreport"
 	"github.com/helix-bedrock/multiversion/mapping"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
@@ -39,19 +36,6 @@ type MappingReport struct {
 	TargetItemFallbacks        []mapping.TargetItemFallback
 	CreativeGroups             int
 	CreativeItems              int
-}
-
-type fallbackProperty struct {
-	Name  string `json:"name"`
-	Type  string `json:"type"`
-	Value string `json:"value"`
-}
-
-type fallbackBlock struct {
-	NativeRuntimeID uint32             `json:"native_runtime_id"`
-	Name            string             `json:"name"`
-	Properties      []fallbackProperty `json:"properties"`
-	TargetRuntimeID uint32             `json:"target_runtime_id"`
 }
 
 // New creates a protocol 924 wire adapter.
@@ -111,39 +95,13 @@ func (p Protocol) MappingReport() MappingReport {
 // release manifests.
 func (p Protocol) FallbackReportJSON(nativeDragonflyCommit, targetDragonflyCommit string) ([]byte, error) {
 	report := p.MappingReport()
-	blocks := make([]fallbackBlock, len(report.BlockFallbacks))
-	for index, fallback := range report.BlockFallbacks {
-		keys := make([]string, 0, len(fallback.Properties))
-		for key := range fallback.Properties {
-			keys = append(keys, key)
-		}
-		sort.Strings(keys)
-		properties := make([]fallbackProperty, len(keys))
-		for propertyIndex, key := range keys {
-			value := fallback.Properties[key]
-			properties[propertyIndex] = fallbackProperty{Name: key, Type: fmt.Sprintf("%T", value), Value: fmt.Sprint(value)}
-		}
-		blocks[index] = fallbackBlock{
-			NativeRuntimeID: fallback.NativeRuntimeID,
-			Name:            fallback.Name,
-			Properties:      properties,
-			TargetRuntimeID: fallback.TargetRuntimeID,
-		}
-	}
-	encoded, err := json.MarshalIndent(map[string]any{
-		"schema_version":          1,
-		"native_dragonfly_commit": nativeDragonflyCommit,
-		"target_dragonfly_commit": targetDragonflyCommit,
-		"block_policy":            "substitute minecraft:air",
-		"item_policy":             "hide clientbound and reject serverbound",
-		"block_fallbacks":         blocks,
-		"item_fallbacks":          report.ItemFallbacks,
-		"target_item_fallbacks":   report.TargetItemFallbacks,
-	}, "", "  ")
-	if err != nil {
-		return nil, err
-	}
-	return append(encoded, '\n'), nil
+	return fallbackreport.Report{
+		NativeCommit: nativeDragonflyCommit,
+		TargetCommit: targetDragonflyCommit,
+		Blocks:       report.BlockFallbacks,
+		Items:        report.ItemFallbacks,
+		TargetItems:  &report.TargetItemFallbacks,
+	}.JSON()
 }
 
 func (Protocol) Packets(listener bool) packet.Pool {

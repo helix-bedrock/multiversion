@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/helix-bedrock/multiversion/data/datafile"
 	"github.com/helix-bedrock/protocol/nbt"
 )
 
@@ -76,13 +77,13 @@ func BiomeDefinitions() []byte { return bytes.Clone(biomeDefinitionData) }
 func RawSnapshot(name string) ([]byte, bool) {
 	var data []byte
 	switch name {
-	case "block_states.nbt":
+	case datafile.BlockStates:
 		data = blockStateData
-	case "item_runtime_ids.json":
+	case datafile.ItemRuntimeIDsJSON:
 		data = itemRuntimeIDData
-	case "block_item_meta.json":
+	case datafile.BlockItemMetaJSON:
 		data = blockItemMetadataData
-	case "biome_definitions.nbt":
+	case datafile.BiomeDefinitions:
 		data = biomeDefinitionData
 	default:
 		return nil, false

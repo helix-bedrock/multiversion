@@ -7,6 +7,7 @@ import (
 	_ "embed"
 	"fmt"
 
+	"github.com/helix-bedrock/multiversion/data/datafile"
 	"github.com/helix-bedrock/protocol/nbt"
 )
 
@@ -191,15 +192,15 @@ func Potions() (PotionData, error) {
 func RawSnapshot(name string) ([]byte, bool) {
 	var data []byte
 	switch name {
-	case "block_states.nbt":
+	case datafile.BlockStates:
 		data = blockStateData
-	case "vanilla_items.nbt":
+	case datafile.VanillaItems:
 		data = vanillaItemData
-	case "creative_items.nbt":
+	case datafile.CreativeItems:
 		data = creativeItemData
-	case "crafting_data.nbt":
+	case datafile.CraftingData:
 		data = craftingData
-	case "potion_data.nbt":
+	case datafile.PotionData:
 		data = potionData
 	default:
 		return nil, false

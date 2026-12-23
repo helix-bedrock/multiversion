@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/helix-bedrock/multiversion/internal/itemconv"
 	"github.com/helix-bedrock/multiversion/mapping"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
@@ -246,16 +247,16 @@ func TestCreativeContentPreservesNativeSelectionIDs(t *testing.T) {
 }
 
 func TestResolveTargetItemName(t *testing.T) {
-	if got, want := resolveTargetItemName("minecraft:item.crimson_door"), "minecraft:crimson_door"; got != want {
+	if got, want := itemconv.CurrentNameWithChain("minecraft:item.crimson_door"), "minecraft:crimson_door"; got != want {
 		t.Fatalf("legacy door alias: got %q, want %q", got, want)
 	}
-	if got, want := resolveTargetItemName("minecraft:stick"), "minecraft:stick"; got != want {
+	if got, want := itemconv.CurrentNameWithChain("minecraft:stick"), "minecraft:stick"; got != want {
 		t.Fatalf("unchanged item: got %q, want %q", got, want)
 	}
-	if got, want := resolveTargetItemName("minecraft:item.reeds"), "minecraft:sugar_cane"; got != want {
+	if got, want := itemconv.CurrentNameWithChain("minecraft:item.reeds"), "minecraft:sugar_cane"; got != want {
 		t.Fatalf("legacy reeds alias: got %q, want %q", got, want)
 	}
-	if got, want := resolveTargetItemName("minecraft:item.chain"), "minecraft:iron_chain"; got != want {
+	if got, want := itemconv.CurrentNameWithChain("minecraft:item.chain"), "minecraft:iron_chain"; got != want {
 		t.Fatalf("legacy chain alias: got %q, want %q", got, want)
 	}
 }

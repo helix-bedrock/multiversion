@@ -3,6 +3,7 @@ package v1_21_110
 import (
 	"maps"
 
+	"github.com/helix-bedrock/multiversion/internal/itemconv"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 )
@@ -217,8 +218,8 @@ func targetFurnaceRecipes(runtime *runtimeData) []targetFurnaceRecipe {
 	}
 	result := make([]targetFurnaceRecipe, 0, len(runtime.furnaces))
 	for _, source := range runtime.furnaces {
-		inputID, inputOK := items.TargetRuntimeID(resolveTargetItemName(source.Input.Name))
-		outputID, outputOK := items.TargetRuntimeID(resolveTargetItemName(source.Output.Name))
+		inputID, inputOK := items.TargetRuntimeID(itemconv.CurrentName(source.Input.Name))
+		outputID, outputOK := items.TargetRuntimeID(itemconv.CurrentName(source.Output.Name))
 		if !inputOK || !outputOK {
 			continue
 		}

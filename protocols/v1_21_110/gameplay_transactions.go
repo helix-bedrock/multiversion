@@ -3,6 +3,7 @@ package v1_21_110
 import (
 	"maps"
 
+	"github.com/helix-bedrock/multiversion/internal/vanilla"
 	"github.com/helix-bedrock/multiversion/mapping"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
@@ -169,7 +170,7 @@ func mapActorEventData(pk *packet.ActorEvent, items *mapping.ItemMapper, directi
 }
 
 func mapFallingBlockMetadata(pk *packet.AddActor, blocks *mapping.BlockMapper, direction mappingDirection) bool {
-	if pk.EntityType != "minecraft:falling_block" {
+	if pk.EntityType != vanilla.FallingBlock {
 		return true
 	}
 	value, ok := pk.EntityMetadata[protocol.EntityDataKeyVariant].(int32)

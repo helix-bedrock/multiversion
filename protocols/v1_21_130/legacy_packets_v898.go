@@ -7,6 +7,13 @@ import (
 	"github.com/helix-bedrock/protocol/packet"
 )
 
+// Words of the text types of each category, which the packet lists before the type itself.
+var (
+	messageOnlyNames           = [...]string{"raw", "tip", "systemMessage", "textObjectWhisper", "textObjectAnnouncement", "textObject"}
+	authoredMessageNames       = [...]string{"chat", "whisper", "announcement"}
+	messageWithParametersNames = [...]string{"translate", "popup", "jukeboxPopup"}
+)
+
 func marshalText(io *wireIO, raw packet.Packet) {
 	pk := raw.(*packet.Text)
 	io.Bool(&pk.NeedsTranslation)
@@ -24,15 +31,15 @@ func marshalText(io *wireIO, raw packet.Packet) {
 	io.Uint8(&categoryType)
 	switch categoryType {
 	case packet.TextCategoryMessageOnly:
-		for _, value := range []string{"raw", "tip", "systemMessage", "textObjectWhisper", "textObjectAnnouncement", "textObject"} {
+		for _, value := range messageOnlyNames {
 			marshalStringConst898(io, value)
 		}
 	case packet.TextCategoryAuthoredMessage:
-		for _, value := range []string{"chat", "whisper", "announcement"} {
+		for _, value := range authoredMessageNames {
 			marshalStringConst898(io, value)
 		}
 	default:
-		for _, value := range []string{"translate", "popup", "jukeboxPopup"} {
+		for _, value := range messageWithParametersNames {
 			marshalStringConst898(io, value)
 		}
 	}
