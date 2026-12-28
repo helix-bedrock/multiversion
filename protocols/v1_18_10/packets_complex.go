@@ -2,6 +2,7 @@ package v1_18_10
 
 import (
 	"github.com/go-gl/mathgl/mgl32"
+	"github.com/helix-bedrock/multiversion/internal/packetio"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 )
@@ -45,6 +46,7 @@ func marshalPlayerAuthInput(io *wireIO, raw packet.Packet) {
 		count := int32(len(value))
 		io.Varint32(&count)
 		if io.reading {
+			count = packetio.Count(io.IO, count)
 			value = make([]protocol.PlayerBlockAction, count)
 		}
 		for index := range value {

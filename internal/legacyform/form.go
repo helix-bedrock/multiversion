@@ -7,6 +7,32 @@ import (
 	"encoding/json"
 )
 
+// Keys of a form document and of its elements.
+const (
+	keyType    = "type"
+	keyContent = "content"
+	keyText    = "text"
+	// keyElements lists what a current menu form shows: buttons, headers, labels and dividers.
+	keyElements = "elements"
+	// keyButtons lists the buttons of a menu form for clients without keyElements.
+	keyButtons = "buttons"
+	// keyTooltip is an element's tooltip, which old clients do not know.
+	keyTooltip = "tooltip"
+)
+
+// Values of keyType: the kinds of form, and the kinds of element that are changed.
+const (
+	typeMenu    = "form"
+	typeCustom  = "custom_form"
+	typeButton  = "button"
+	typeLabel   = "label"
+	typeHeader  = "header"
+	typeDivider = "divider"
+)
+
+// Closed is the response of a client whose player closed the form without an answer.
+const Closed = "null"
+
 // Downgrade returns an independent form document accepted by legacy clients.
 // Malformed, unknown, modal, and already-compatible documents are cloned and
 // returned unchanged.
@@ -19,26 +45,26 @@ func Downgrade(data []byte) []byte {
 		return cloned
 	}
 
-	switch form["type"] {
-	case "form":
-		elements, ok := form["elements"].([]any)
+	switch form[keyType] {
+	case typeMenu:
+		elements, ok := form[keyElements].([]any)
 		if !ok {
 			return cloned
 		}
 		buttons := make([]any, 0, len(elements))
-		body, _ := form["content"].(string)
+		body, _ := form[keyContent].(string)
 		for _, raw := range elements {
 			element, ok := raw.(map[string]any)
 			if !ok {
 				continue
 			}
-			switch element["type"] {
-			case "button":
-				delete(element, "type")
-				delete(element, "tooltip")
+			switch element[keyType] {
+			case typeButton:
+				delete(element, keyType)
+				delete(element, keyTooltip)
 				buttons = append(buttons, element)
-			case "header", "label":
-				if text, ok := element["text"].(string); ok && text != "" {
+			case typeHeader, typeLabel:
+				if text, ok := element[keyText].(string); ok && text != "" {
 					if body != "" {
 						body += "\n"
 					}
@@ -46,11 +72,11 @@ func Downgrade(data []byte) []byte {
 				}
 			}
 		}
-		form["content"] = body
-		form["buttons"] = buttons
-		delete(form, "elements")
-	case "custom_form":
-		content, ok := form["content"].([]any)
+		form[keyContent] = body
+		form[keyButtons] = buttons
+		delete(form, keyElements)
+	case typeCustom:
+		content, ok := form[keyContent].([]any)
 		if !ok {
 			return cloned
 		}
@@ -59,15 +85,15 @@ func Downgrade(data []byte) []byte {
 			if !ok {
 				continue
 			}
-			delete(element, "tooltip")
-			switch element["type"] {
-			case "divider":
-				content[index] = map[string]any{"type": "label", "text": ""}
-			case "header":
-				element["type"] = "label"
+			delete(element, keyTooltip)
+			switch element[keyType] {
+			case typeDivider:
+				content[index] = map[string]any{keyType: typeLabel, keyText: ""}
+			case typeHeader:
+				element[keyType] = typeLabel
 			}
 		}
-		form["content"] = content
+		form[keyContent] = content
 	default:
 		return cloned
 	}

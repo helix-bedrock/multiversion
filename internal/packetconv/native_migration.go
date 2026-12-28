@@ -3,6 +3,7 @@ package packetconv
 import (
 	"strings"
 
+	"github.com/helix-bedrock/multiversion/internal/vanilla"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 )
@@ -16,8 +17,8 @@ func LegacyStartGame(pk packet.Packet) packet.Packet {
 		cloned.BiomeDefinitions = make([]protocol.BiomeDefinition, 0, len(biomes.BiomeDefinitions))
 		for _, entry := range biomes.BiomeDefinitions {
 			if int(entry.NameIndex) < len(biomes.StringList) {
-				name := strings.TrimPrefix(biomes.StringList[entry.NameIndex], "minecraft:")
-				if name == "dappled_forest" {
+				name := strings.TrimPrefix(biomes.StringList[entry.NameIndex], vanilla.Namespace)
+				if name == vanilla.DappledForest {
 					continue
 				}
 			}
@@ -32,7 +33,7 @@ func LegacyStartGame(pk packet.Packet) packet.Packet {
 	cloned := *game
 	cloned.Blocks = make([]protocol.BlockEntry, 0, len(game.Blocks))
 	for _, entry := range game.Blocks {
-		if !strings.HasPrefix(entry.Name, "minecraft:") {
+		if !strings.HasPrefix(entry.Name, vanilla.Namespace) {
 			cloned.Blocks = append(cloned.Blocks, entry)
 		}
 	}

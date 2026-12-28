@@ -1,6 +1,7 @@
 package v1_21_100
 
 import (
+	"github.com/helix-bedrock/multiversion/internal/vanilla"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 )
@@ -83,13 +84,13 @@ func legacyBiomeDensities(nameIndex int16, strings []string) (redSpores, blueSpo
 		return
 	}
 	switch strings[nameIndex] {
-	case "crimson_forest":
+	case vanilla.CrimsonForest:
 		redSpores = 0.25
-	case "warped_forest":
+	case vanilla.WarpedForest:
 		blueSpores = 0.25
-	case "soulsand_valley":
+	case vanilla.SoulSandValley:
 		ash = 0.05
-	case "basalt_deltas":
+	case vanilla.BasaltDeltas:
 		whiteAsh = 2
 	}
 	return

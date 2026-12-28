@@ -56,6 +56,7 @@ func marshalSubChunk(io *wireIO, raw packet.Packet) {
 	count := uint32(len(pk.SubChunkEntries))
 	io.Uint32(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		pk.SubChunkEntries = make([]protocol.SubChunkEntry, count)
 	}
 	for index := range pk.SubChunkEntries {

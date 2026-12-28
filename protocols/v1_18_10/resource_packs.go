@@ -2,6 +2,7 @@ package v1_18_10
 
 import (
 	"github.com/google/uuid"
+	"github.com/helix-bedrock/multiversion/internal/packetio"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 )
@@ -21,6 +22,7 @@ func marshalResourcePacksInfo(io *wireIO, raw packet.Packet) {
 	count := uint16(len(pk.TexturePacks))
 	io.Uint16(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		pk.TexturePacks = make([]protocol.TexturePackInfo, count)
 	}
 	for index := range pk.TexturePacks {

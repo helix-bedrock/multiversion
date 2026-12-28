@@ -7,6 +7,8 @@ import (
 	_ "embed"
 	"fmt"
 
+	"github.com/helix-bedrock/multiversion/data/datafile"
+	"github.com/helix-bedrock/multiversion/mapping"
 	"github.com/helix-bedrock/protocol/nbt"
 )
 
@@ -27,7 +29,13 @@ var (
 	smithingData []byte
 	//go:embed biome_definitions.nbt
 	biomeDefinitionData []byte
+	//go:embed sound_events.txt
+	soundEventData string
 )
+
+// soundEvents is the table of soundEventData: the numbers are those of the final protocol-748 snapshot of gophertunnel, the names are
+// today's (gophertunnel 6353c49 and later).
+var soundEvents = mapping.NewSoundTable(soundEventData)
 
 // BlockState is one exact state in the historical network block registry.
 type BlockState struct {
@@ -200,26 +208,31 @@ func Smithing() ([]ShapelessRecipe, error) {
 	return data, nil
 }
 
+// SoundEvents returns the version's level sounds and their numbers.
+func SoundEvents() *mapping.SoundTable { return soundEvents }
+
 // RawSnapshot returns a copy of one embedded source blob by file name.
 func RawSnapshot(name string) ([]byte, bool) {
 	var data []byte
 	switch name {
-	case "block_states.nbt":
+	case datafile.BlockStates:
 		data = blockStateData
-	case "item_runtime_ids.nbt":
+	case datafile.ItemRuntimeIDs:
 		data = itemRuntimeIDData
-	case "creative_items.nbt":
+	case datafile.CreativeItems:
 		data = creativeItemData
-	case "crafting_data.nbt":
+	case datafile.CraftingData:
 		data = craftingData
-	case "potion_data.nbt":
+	case datafile.PotionData:
 		data = potionData
-	case "furnace_data.nbt":
+	case datafile.FurnaceData:
 		data = furnaceData
-	case "smithing_data.nbt":
+	case datafile.SmithingData:
 		data = smithingData
-	case "biome_definitions.nbt":
+	case datafile.BiomeDefinitions:
 		data = biomeDefinitionData
+	case datafile.SoundEvents:
+		data = []byte(soundEventData)
 	default:
 		return nil, false
 	}

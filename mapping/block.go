@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/df-mc/worldupgrader/blockupgrader"
+	"github.com/helix-bedrock/multiversion/internal/vanilla"
 )
 
 // BlockRegistry is the native registry surface required to build a direct
@@ -82,7 +83,7 @@ func newBlockMapper(native BlockRegistry, historical []BlockState, sortTarget bo
 			return nil, fmt.Errorf("duplicate target block state %s at runtime ID %d", state.Name, index)
 		}
 		targetByKey[key] = uint32(index)
-		if state.Name == "minecraft:air" {
+		if state.Name == vanilla.Air {
 			targetAir, foundAir = uint32(index), true
 		}
 	}
@@ -367,6 +368,23 @@ func cloneProperties(properties map[string]any) map[string]any {
 	return cloned
 }
 
+// Block states whose names or defaults native block implementations may differ in.
+const (
+	// stateTriggered says that a dropper or dispenser is powered.
+	stateTriggered = "triggered_bit"
+	// stateToggled is what some implementations call stateTriggered.
+	stateToggled = "toggle_bit"
+	// stateCorner is the corner a stair makes with its neighbours.
+	stateCorner = "minecraft:corner"
+	// cornerNone is stateCorner's value for a straight stair.
+	cornerNone = "none"
+	// Whether a fence, pane or wire joins the block on that side.
+	stateConnectionNorth = "minecraft:connection_north"
+	stateConnectionEast  = "minecraft:connection_east"
+	stateConnectionSouth = "minecraft:connection_south"
+	stateConnectionWest  = "minecraft:connection_west"
+)
+
 // nativeCompatibilityProperties normalises known third-party Dragonfly block
 // implementations that still expose an old property name while representing a
 // current vanilla state. bedrock-gophers/inv registers its dropper container
@@ -376,40 +394,40 @@ func cloneProperties(properties map[string]any) map[string]any {
 // validation for unrelated blocks.
 func nativeCompatibilityProperties(name string, properties map[string]any) map[string]any {
 	cloned := cloneProperties(properties)
-	if name != "minecraft:dropper" && name != "minecraft:dispenser" {
+	if name != vanilla.Dropper && name != vanilla.Dispenser {
 		return cloned
 	}
-	if _, exists := cloned["triggered_bit"]; exists {
+	if _, exists := cloned[stateTriggered]; exists {
 		return cloned
 	}
-	if value, exists := cloned["toggle_bit"]; exists {
-		delete(cloned, "toggle_bit")
-		cloned["triggered_bit"] = value
+	if value, exists := cloned[stateToggled]; exists {
+		delete(cloned, stateToggled)
+		cloned[stateTriggered] = value
 	}
 	return cloned
 }
 
 var nativeCompatibilityDefaults = map[string]any{
-	"minecraft:corner":           "none",
-	"minecraft:connection_north": false,
-	"minecraft:connection_east":  false,
-	"minecraft:connection_south": false,
-	"minecraft:connection_west":  false,
+	stateCorner:          cornerNone,
+	stateConnectionNorth: false,
+	stateConnectionEast:  false,
+	stateConnectionSouth: false,
+	stateConnectionWest:  false,
 }
 
 func nativeCompatibilityVariants(properties map[string]any) []map[string]any {
 	variants := make([]map[string]any, 0, 2)
-	if _, exists := properties["minecraft:corner"]; !exists {
+	if _, exists := properties[stateCorner]; !exists {
 		withCorner := cloneProperties(properties)
 		if withCorner == nil {
 			withCorner = map[string]any{}
 		}
-		withCorner["minecraft:corner"] = "none"
+		withCorner[stateCorner] = cornerNone
 		variants = append(variants, withCorner)
 	}
 	missingConnection := false
 	for name := range nativeCompatibilityDefaults {
-		if name == "minecraft:corner" {
+		if name == stateCorner {
 			continue
 		}
 		if _, exists := properties[name]; !exists {
@@ -422,7 +440,7 @@ func nativeCompatibilityVariants(properties map[string]any) []map[string]any {
 			withConnections = map[string]any{}
 		}
 		for name, value := range nativeCompatibilityDefaults {
-			if name != "minecraft:corner" {
+			if name != stateCorner {
 				withConnections[name] = value
 			}
 		}

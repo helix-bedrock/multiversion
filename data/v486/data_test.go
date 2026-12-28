@@ -74,7 +74,7 @@ func TestFallbackReport(t *testing.T) {
 		t.Fatal(err)
 	}
 	data = bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n"))
-	if got, want := fmt.Sprintf("%x", sha256.Sum256(data)), "a8f8ac92ded30dd9ef08634c3bbd8da38689cff8b10338aa02bb10c374fedadf"; got != want {
+	if got, want := fmt.Sprintf("%x", sha256.Sum256(data)), "b9ee941a8217887b68d1529e1ac31d5ca6ddb73ae96ce95a40a45d1b0b631938"; got != want {
 		t.Fatalf("fallback report SHA256: got %s, want %s", got, want)
 	}
 	var report struct {
@@ -91,7 +91,7 @@ func TestFallbackReport(t *testing.T) {
 	if got, want := len(report.ItemFallbacks), 926; got != want {
 		t.Fatalf("item fallback count: got %d, want %d", got, want)
 	}
-	if got, want := len(report.TargetItemFallbacks), 13; got != want {
+	if got, want := len(report.TargetItemFallbacks), 12; got != want {
 		t.Fatalf("target item fallback count: got %d, want %d", got, want)
 	}
 }
@@ -103,6 +103,7 @@ func TestSnapshotHashes(t *testing.T) {
 		"creative_items.nbt":    "d411505e21ff37f6144ccc00b14e6b39ed1cb8cc80901076a599314f73d0e571",
 		"legacy_states.nbt":     "e892de43a47546466b94e696157056dd703d0727271f51ae82f5e4d29a5e38c1",
 		"biome_definitions.nbt": "dc7dec09e45b333583120f826c3b4ddd986f707515673c543f442f576601954f",
+		"sound_events.txt":      "28fc031be7249755bcef22eb4388160a09ee2c2ed15d841bdb5e91558f5604df",
 	}
 	for name, expected := range want {
 		data, ok := RawSnapshot(name)
@@ -112,5 +113,14 @@ func TestSnapshotHashes(t *testing.T) {
 		if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != expected {
 			t.Fatalf("snapshot %q SHA256: got %s, want %s", name, got, expected)
 		}
+	}
+}
+
+func TestSoundEvents(t *testing.T) {
+	if err := SoundEvents().Err(); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := SoundEvents().Len(), 376; got != want {
+		t.Fatalf("length of the sound table: got %d, want %d", got, want)
 	}
 }

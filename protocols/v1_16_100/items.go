@@ -3,6 +3,7 @@ package v1_16_100
 import (
 	"fmt"
 
+	"github.com/helix-bedrock/multiversion/internal/packetio"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/nbt"
 )
@@ -219,6 +220,7 @@ func marshalItemStringSlice(io *wireIO, values *[]string) {
 		return
 	}
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		*values = make([]string, count)
 	}
 	for index := range *values {

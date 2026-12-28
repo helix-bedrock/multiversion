@@ -117,10 +117,13 @@ func marshalVarRGBA(io protocol.IO, value *color.RGBA) {
 	*value = color.RGBA{R: byte(packed), G: byte(packed >> 8), B: byte(packed >> 16), A: byte(packed >> 24)}
 }
 
+// soundUpdateStop is the word for the only sound update this version knows.
+const soundUpdateStop = "Stop"
+
 func marshalClientboundUpdateSoundData(io *wireIO, raw packet.Packet) {
 	pk := raw.(*packet.ClientboundUpdateSoundData)
 	io.Uint64(&pk.ServerSoundHandle)
-	event := "Stop"
+	event := soundUpdateStop
 	io.String(&event)
 	if io.reading {
 		pk.Stop = protocol.SoundDataUpdate{Type: protocol.SoundDataUpdateStop}
@@ -306,6 +309,7 @@ func funcSliceUint16[T any](io *wireIO, values *[]T, marshal func(*T)) {
 	count := uint16(len(*values))
 	io.Uint16(&count)
 	if io.reading {
+		count = packetio.Count(io.IO, count)
 		*values = make([]T, count)
 	}
 	for i := range *values {

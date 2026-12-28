@@ -3,6 +3,8 @@ package v1_21_40
 import (
 	"maps"
 
+	"github.com/helix-bedrock/multiversion/internal/itemconv"
+	"github.com/helix-bedrock/multiversion/internal/packetio"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 )
@@ -25,6 +27,7 @@ func marshalCraftingData(io *wireIO, raw packet.Packet) {
 	if io.reading {
 		var count uint32
 		io.Varuint32(&count)
+		count = packetio.Count(io.IO, count)
 		for range count {
 			var recipeType int32
 			io.Varint32(&recipeType)
@@ -123,7 +126,7 @@ func marshalShapedRecipe(io *wireIO, recipe *protocol.ShapedRecipe) {
 	io.String(&recipe.RecipeID)
 	io.Varint32(&recipe.Width)
 	io.Varint32(&recipe.Height)
-	protocol.FuncSliceOfLen(io.directional(), uint32(recipe.Width*recipe.Height), &recipe.Input, io.ItemDescriptorCount)
+	packetio.ShapedInput(io.directional(), recipe, io.ItemDescriptorCount)
 	protocol.FuncSlice(io.directional(), &recipe.Output, io.Item)
 	io.UUID(&recipe.UUID)
 	io.String(&recipe.Block)
@@ -217,8 +220,8 @@ func targetFurnaceRecipes(runtime *runtimeData) []targetFurnaceRecipe {
 	}
 	result := make([]targetFurnaceRecipe, 0, len(runtime.furnaces))
 	for _, source := range runtime.furnaces {
-		inputID, inputOK := items.TargetRuntimeID(resolveTargetItemName(source.Input.Name))
-		outputID, outputOK := items.TargetRuntimeID(resolveTargetItemName(source.Output.Name))
+		inputID, inputOK := items.TargetRuntimeID(itemconv.CurrentName(source.Input.Name))
+		outputID, outputOK := items.TargetRuntimeID(itemconv.CurrentName(source.Output.Name))
 		if !inputOK || !outputOK {
 			continue
 		}

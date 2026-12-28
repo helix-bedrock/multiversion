@@ -350,9 +350,6 @@ func TestHistoricalEntityFlagCount(t *testing.T) {
 	if got, want := entityDataFlagCount827, 125; got != want {
 		t.Fatalf("entity flag count: got %d, want %d", got, want)
 	}
-	if got, want := len(soundEvents827), 563; got != want {
-		t.Fatalf("sound event count: got %d, want %d", got, want)
-	}
 }
 
 func TestCommandEnumIndexIsNotArgumentType(t *testing.T) {

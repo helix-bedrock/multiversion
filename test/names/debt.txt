@@ -1,0 +1,3 @@
+# String literals that have no name yet, by package: "folder count". Counts may only go down.
+tools/snapshot_legacy_families 54
+tools/snapshot_v486 14

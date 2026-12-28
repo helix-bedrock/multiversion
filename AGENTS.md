@@ -24,18 +24,29 @@ go test -race ./...
 
 - Root package: `Config`, `ProtocolsWithRegistries` and one constructor per version.
 - `protocols/v<version>`: one adapter per version family.
-- `data/v<protocol>`: embedded registry snapshots for each version.
+- `data/v<protocol>`: embedded registry snapshots and level sound numbers for each version; `data/datafile` names their files.
 - `mapping`: block, item and biome mapping.
-- `internal`: shared conversion helpers.
+- `internal`: shared conversion helpers: `vanilla` (identifiers conversions look for, old and new),
+  `legacyskin` (the words older versions send for skins), `legacyform` (older form documents),
+  `fallbackreport` (`FallbackReportJSON`). A conversion two versions share goes here, not in both.
+- `test/names`: no string literal without a name; `debt.txt` lists what is left (the sound tables).
 - `versions`: notes on every version family (wire, mapping, chunks).
 - `tools`: separate modules that build against old gophertunnel versions to
   produce reference data. Do not change their imports to Helix.
+
+## No hard-coded values (strict)
+
+No raw strings, keys, IDs or numbers for things that have a name: use typed values, or one named
+constant in the package that owns them. Values belong to their type as fields and methods, come from
+the game data or a rule, and have one source; no copied code and no special cases. What a server
+owner may want to change goes in the config. Never add a new one, fix what you touch. Full rule:
+"No hard-coded values" in `../.github/AGENT_RULES.md`.
 
 ## Invariants: do not break these
 
 1. Data files are byte-exact: their SHA-256 is tested. Never let line endings
    change (see `.gitattributes`).
-2. The original copyright line in `LICENSE` stays.
+2. The original MIT license of the first import stays in `licenses/`, and `CREDITS.md` keeps listing it.
 3. Never panic (see the org rules). Invalid packets set the reader's error.
 
 ## Rules kept from go-multiversion

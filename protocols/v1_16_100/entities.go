@@ -5,6 +5,7 @@ import (
 	"sort"
 
 	"github.com/go-gl/mathgl/mgl32"
+	"github.com/helix-bedrock/multiversion/internal/packetio"
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/nbt"
 	"github.com/helix-bedrock/protocol/packet"
@@ -137,6 +138,7 @@ func marshalEntityMetadata(io *wireIO, metadata *protocol.EntityMetadata) {
 	if io.reading {
 		var count uint32
 		io.Varuint32(&count)
+		count = packetio.Count(io.IO, count)
 		decoded := make(protocol.EntityMetadata, count)
 		for range count {
 			var key, kind uint32

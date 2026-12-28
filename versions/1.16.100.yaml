@@ -113,8 +113,8 @@ mapping_evidence:
   native_items: 1976
   target_items: 914
   native_item_fallbacks: 1097
-  target_item_fallbacks: 8
-  fallback_report_sha256: "9e87aa4f9279bde0ea0c77614be71ecd50294eeb49f072dee5cf1a82eae5b484"
+  target_item_fallbacks: 7
+  fallback_report_sha256: "9356b7c089b87f5768db88ada4917ac00d13c0f1103fd120033c8fcd41835042"
 
 validation:
   automated: "Wire, encryption, data, registry mapping, forms, inventory, commands, entities, and chunk-format suites pass; consumer proxy E2E pending."

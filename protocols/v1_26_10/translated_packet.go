@@ -75,7 +75,7 @@ func downgradePacket(pk packet.Packet, conn version.Session) []packet.Packet {
 			return nil
 		}
 	case *packet.LevelSoundEvent:
-		if _, ok := legacySoundToID[current.SoundType]; !ok {
+		if _, ok := levelSounds.Sounds.ID(current.SoundType); !ok {
 			return nil
 		}
 	case *packet.MoveActorAbsolute:

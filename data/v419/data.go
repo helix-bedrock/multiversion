@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/helix-bedrock/multiversion/data/datafile"
+	"github.com/helix-bedrock/multiversion/mapping"
 	"github.com/helix-bedrock/protocol/nbt"
 )
 
@@ -19,7 +21,13 @@ var (
 	blockItemMetadataData []byte
 	//go:embed biome_definitions.nbt
 	biomeDefinitionData []byte
+	//go:embed sound_events.txt
+	soundEventData string
 )
+
+// soundEvents is the table of soundEventData: the numbers are those of gophertunnel dc9bfb5d, the names are
+// today's (gophertunnel 6353c49 and later).
+var soundEvents = mapping.NewSoundTable(soundEventData)
 
 // BlockState is one block state in the protocol 419 snapshot.
 type BlockState struct {
@@ -72,18 +80,23 @@ func BlockItemMetadata() ([]int16, error) {
 // BiomeDefinitions returns the embedded biome definitions of this version as NBT.
 func BiomeDefinitions() []byte { return bytes.Clone(biomeDefinitionData) }
 
+// SoundEvents returns the version's level sounds and their numbers.
+func SoundEvents() *mapping.SoundTable { return soundEvents }
+
 // RawSnapshot returns the embedded snapshot file with the name passed, byte for byte, and false if there is none.
 func RawSnapshot(name string) ([]byte, bool) {
 	var data []byte
 	switch name {
-	case "block_states.nbt":
+	case datafile.BlockStates:
 		data = blockStateData
-	case "item_runtime_ids.json":
+	case datafile.ItemRuntimeIDsJSON:
 		data = itemRuntimeIDData
-	case "block_item_meta.json":
+	case datafile.BlockItemMetaJSON:
 		data = blockItemMetadataData
-	case "biome_definitions.nbt":
+	case datafile.BiomeDefinitions:
 		data = biomeDefinitionData
+	case datafile.SoundEvents:
+		data = []byte(soundEventData)
 	default:
 		return nil, false
 	}

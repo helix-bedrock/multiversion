@@ -9,4 +9,4 @@ snapshots:
   - {path: "server/item/creative/creative_items.nbt", output: "creative_items.nbt", git_blob: "35d41cdec4e5109a6adfd26f47a7eab6e861eead", bytes: 133971, sha256: "bdb590c31fc1732dd49120996d00b3421e976f3d8105b0c6e1ee68720f1111dc", entries: 1386}
   - {path: "server/world/chunk/legacy_states.nbt", output: "legacy_states.nbt", git_blob: "c38d55d35b6f6709f4d0a12304c08c16cb78e9f3", bytes: 399275, sha256: "e892de43a47546466b94e696157056dd703d0727271f51ae82f5e4d29a5e38c1", entries: 3307}
 biomes: {source_commit: "c40bf8288fb93ebd014375e46e4592424153927c", bytes: 3413, sha256: "dc7dec09e45b333583120f826c3b4ddd986f707515673c543f442f576601954f", entries: 71}
-fallback_report: {sha256: "53bc2d6877dcf46099281f5840fe4e8f4456c5228094e915ef19c6c3e6b6241f", block_fallbacks: 9621, item_fallbacks: 934, target_item_fallbacks: 11}
+fallback_report: {sha256: "3010cb55a9aab1f5bd20d1e9c43e8d21f6172e1408b716cc7084b8af27cb416d", block_fallbacks: 9621, item_fallbacks: 934, target_item_fallbacks: 10}
