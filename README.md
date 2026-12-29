@@ -1,9 +1,16 @@
-# multiversion
+<div align="center">
 
-**Older Minecraft: Bedrock Edition versions for Helix**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/header-dark.svg">
+  <img src=".github/header-light.svg" alt="multiversion" height="140">
+</picture>
+
+Older Minecraft: Bedrock Edition versions for Helix
 
 [![License](https://img.shields.io/badge/license-noncommercial-orange)](LICENSE)
 [![Discord](https://img.shields.io/discord/1568071670097518763?label=discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/Fbmc69Gqr7)
+
+</div>
 
 One adapter per version turns packets, blocks, items, recipes and chunks into the newest protocol and back. In
 development, part of [Helix](https://github.com/helix-bedrock/helix).
